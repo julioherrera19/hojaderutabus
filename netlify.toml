@@ -1,5 +1,5 @@
 [build]
-  command = "npm install"
+  command = "echo 'Sitio estático: sin paso de compilación'"
   publish = "."
   functions = "netlify/functions"
 
