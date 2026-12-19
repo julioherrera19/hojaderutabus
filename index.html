@@ -43,8 +43,8 @@
     <!-- Open Graph / Social Sharing -->
     <meta property="og:title" content="Hoja de Ruta Autocar">
     <meta property="og:description" content="Comparte tus áreas de descanso bus friendly: dónde nos invitan, hay propina y son seguros. Gratis para conductores.">
-    <meta property="og:image" content="https://hojaderutabus.netlify.app/assets/img/thankyou.jpg">
-    <meta property="og:url" content="https://hojaderutabus.netlify.app/">
+    <meta property="og:image" content="https://hojarutabus.netlify.app/assets/img/thankyou.jpg">
+    <meta property="og:url" content="https://hojarutabus.netlify.app/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
 
@@ -429,8 +429,9 @@
                 </p>
             </div>
 
-            <form name="suggest" method="POST" data-netlify="true" action="/thank-you.html" class="space-y-4" novalidate>
+            <form name="suggest" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/thank-you" class="space-y-4" novalidate>
                 <input type="hidden" name="form-name" value="suggest">
+                <p class="hidden"><label>No rellenes este campo: <input name="bot-field"></label></p>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre *</label>
                     <input type="text" name="name" id="suggestName" placeholder="Tu nombre" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow" required>

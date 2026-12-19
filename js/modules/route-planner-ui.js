@@ -78,8 +78,13 @@ function setupGpsButton() {
 
         }, (error) => {
             gpsBtn.classList.remove('animate-pulse');
-            alert('Error al obtener ubicación: ' + error.message);
-        }, { enableHighAccuracy: true });
+            const mensajes = {
+                1: 'Has denegado el permiso de ubicación. Actívalo en los ajustes del navegador para usar el GPS.',
+                2: 'No se ha podido determinar tu ubicación. Inténtalo de nuevo o escribe el origen a mano.',
+                3: 'La ubicación ha tardado demasiado. Inténtalo de nuevo o escribe el origen a mano.'
+            };
+            alert(mensajes[error.code] || 'No se ha podido obtener tu ubicación. Escribe el origen a mano.');
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     });
 }
 
@@ -122,13 +127,12 @@ function setupInputs() {
         } 
     });
 
-    // Resetear selección si el usuario borra el campo
+    // Resetear la selección si el usuario edita el campo: las
+    // coordenadas guardadas ya no corresponden al texto visible.
     [originInput, destInput].forEach(input => {
-        input.addEventListener('input', (e) => {
-            if (e.target.value === '') {
-                if (input === originInput) selectedOrigin = null;
-                if (input === destInput) selectedDest = null;
-            }
+        input.addEventListener('input', () => {
+            if (input === originInput) selectedOrigin = null;
+            if (input === destInput) selectedDest = null;
         });
     });
 }
@@ -255,5 +259,13 @@ function setLoading(isLoading) {
 
 function handleError(error) {
     console.error('✗ Error en ruta:', error);
-    alert('No se pudo encontrar la ruta: ' + error.message);
+    // Limpiar resultados anteriores para no mostrar una ruta vieja
+    // como si correspondiera a la búsqueda que acaba de fallar.
+    const resultsContainer = document.getElementById('routeResults');
+    const summaryEl = document.getElementById('routeSummary');
+    const stopsList = document.getElementById('routeStopsList');
+    if (summaryEl) summaryEl.textContent = '';
+    if (stopsList) stopsList.innerHTML = '';
+    resultsContainer?.classList.add('hidden');
+    alert('No se ha encontrado esa ubicación. Revisa origen y destino o elige una sugerencia de la lista.');
 }

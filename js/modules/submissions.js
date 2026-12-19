@@ -47,12 +47,18 @@ async function handleSubmit(e) {
     submitBtn.disabled = true;
 
     try {
-        // Enviar a Netlify Forms
-        await fetch('/', {
+        // Enviar a Netlify Forms y comprobar la respuesta real:
+        // un 404/500 no lanza excepción en fetch, así que sin esta
+        // comprobación se mostraría un falso mensaje de éxito.
+        const response = await fetch('/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams(Object.fromEntries(formData))
         });
+
+        if (!response.ok) {
+            throw new Error(`Netlify Forms respondió ${response.status}`);
+        }
 
         // Crear objeto de sugerencia para localStorage
         const submission = {
@@ -198,8 +204,8 @@ export function renderSubmissionsHistory() {
         <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-3 border border-gray-200 dark:border-gray-700">
             <div class="flex justify-between items-start">
                 <div>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">${sub.message}</p>
-                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Enviado por: ${sub.name}</p>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">${escapeHTML(sub.message)}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Enviado por: ${escapeHTML(sub.name)}</p>
                 </div>
                 <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full font-medium whitespace-nowrap ml-2">
                     ✓ Enviado
