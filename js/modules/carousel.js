@@ -7,6 +7,8 @@ import { state } from './state.js';
 
 let slides = [];
 let dots = [];
+// Carrusel pausado temporalmente para fijar el banner BETA DIETAS (sin borrar slides).
+const CAROUSEL_PAUSED = true;
 
 /**
  * Inicializa el carrusel
@@ -55,6 +57,7 @@ function nextSlide() {
  */
 export function startCarousel() {
     stopCarousel();
+    if (CAROUSEL_PAUSED) return;
     state.carouselInterval = setInterval(nextSlide, CONFIG.CAROUSEL_INTERVAL);
 }
 
