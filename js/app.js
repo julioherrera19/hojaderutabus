@@ -15,6 +15,7 @@ import { initFoodGallery } from './modules/food-gallery.js';
 import { loadParadas } from './modules/data.js';
 import { initRoutePlanner } from './modules/route-planner-ui.js';
 import { initCache } from './modules/cache.js';
+import { initLeadMagnet } from './modules/lead-magnet.js';
 
 /**
  * Inicializa la aplicación
@@ -41,6 +42,7 @@ async function initApp() {
     initSocialLinks();
     initFoodGallery();
     initRoutePlanner();
+    initLeadMagnet();
     
     // 4. Renderizar contenido inicial
     renderCards();
