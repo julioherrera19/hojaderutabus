@@ -251,88 +251,200 @@
         </div>
     </section>
 
-    <!-- Apartado bajo Dietas: Lead Magnet (correo -> PDF) + ManyChat CV -->
-    <section id="lead-magnet-section" class="section-content active max-w-4xl mx-auto px-4 mb-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            <!-- Lead Magnet: Correo -> PDF (copy editable) -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl p-6 shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col justify-between">
-                <div>
-                    <span class="inline-block bg-bus-yellow/20 text-amber-800 dark:text-bus-yellow text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
-                        PDF gratis por correo
+    <!-- Recursos gratis para conductores (Bloques 7 + 8 + 9) -->
+    <section id="recursos-section" class="section-content active max-w-6xl mx-auto px-4 mb-10">
+        <div class="text-center max-w-2xl mx-auto mb-6">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white mb-2">
+                Recursos gratis para conductores
+            </h2>
+            <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300">
+                Dos herramientas que te mando por correo. Sin registro largo.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <!-- Tarjeta A: ¿Buscas trabajo? -->
+            <article id="lead-magnet-section" class="scroll-mt-20 flex flex-col bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="w-full h-44 overflow-hidden bg-gray-100 dark:bg-gray-900">
+                    <img src="assets/img/carrusel_3.webp" alt="Autocares en carretera" class="w-full h-full object-cover object-center" loading="lazy">
+                </div>
+                <div class="flex flex-col flex-1 p-6">
+                    <span class="inline-block self-start bg-bus-yellow/20 text-amber-800 dark:text-bus-yellow text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                        ¿Buscas trabajo?
                     </span>
-                    <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
                         Correos de empresas de autobuses · Madrid
-                    </h2>
-                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-4">
-                        15 correos de empresas discrecionales y regulares + 7 portales de candidatura directa. Déjame tu correo y te envío el PDF.
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5">
+                        15 correos + 7 portales para enviar tu CV
                     </p>
+
+                    <form id="leadMagnetForm" class="mt-auto space-y-3" novalidate>
+                        <div>
+                            <label for="leadMagnetEmail" class="sr-only">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="leadMagnetEmail"
+                                name="email"
+                                placeholder="tu@correo.es"
+                                autocomplete="email"
+                                class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow transition-all"
+                                required
+                            >
+                        </div>
+                        <label for="leadMagnetPrivacy" class="flex items-start gap-2.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed cursor-pointer">
+                            <input
+                                type="checkbox"
+                                id="leadMagnetPrivacy"
+                                name="lead_privacy"
+                                value="si"
+                                class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-bus-green focus:ring-bus-yellow"
+                                required
+                            >
+                            <span>Acepto recibir el PDF y novedades útiles de Hoja de Ruta Bus. Sin spam, baja cuando quieras.</span>
+                        </label>
+                        <button
+                            type="submit"
+                            class="w-full bg-bus-yellow text-gray-900 font-bold py-3 px-4 rounded-xl btn-touch hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <span>Enviarme el PDF</span>
+                        </button>
+                        <div id="leadMagnetFeedback" class="hidden" role="status" aria-live="polite"></div>
+                    </form>
                 </div>
+            </article>
 
-                <form id="leadMagnetForm" class="space-y-3" novalidate>
-                    <div>
-                        <label for="leadMagnetEmail" class="sr-only">Correo electrónico</label>
-                        <input
-                            type="email"
-                            id="leadMagnetEmail"
-                            name="email"
-                            placeholder="tu@email.com"
-                            class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow transition-all"
-                            required
-                        >
-                    </div>
-                    <label for="leadMagnetPrivacy" class="flex items-start gap-2.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed cursor-pointer">
-                        <input
-                            type="checkbox"
-                            id="leadMagnetPrivacy"
-                            name="lead_privacy"
-                            value="si"
-                            class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-bus-green focus:ring-bus-yellow"
-                            required
-                        >
-                        <span>
-                            Acepto que guardéis mi correo para enviarme este PDF y futuras novedades útiles de Hoja de Ruta Bus. Sin spam y baja cuando quieras en
-                            <a href="mailto:julioherrera11.jjhl@gmail.com" class="text-bus-yellow hover:underline font-medium">julioherrera11.jjhl@gmail.com</a>.
-                        </span>
-                    </label>
-                    <button
-                        type="submit"
-                        class="w-full bg-bus-yellow text-gray-900 font-bold py-3 px-4 rounded-xl btn-touch hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
-                    >
-                        <span>Enviarme el PDF</span>
-                    </button>
-                    <div id="leadMagnetFeedback" class="hidden" role="status" aria-live="polite"></div>
-                </form>
-            </div>
-
-            <!-- ManyChat CV -->
-            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 dark:from-blue-800 dark:to-indigo-900 rounded-2xl sm:rounded-3xl p-6 shadow-lg text-white flex flex-col justify-between">
-                <div>
-                    <span class="inline-block bg-white/20 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
-                        ManyChat · Instagram
+            <!-- Tarjeta B: ¿Vendes a bordo? -->
+            <article id="monitores-section" class="scroll-mt-20 flex flex-col bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="w-full h-44 overflow-hidden bg-gray-900">
+                    <img src="assets/img/monitores_agua_fria.webp" alt="Monitor de autocar mostrando anuncio de agua fría 1 euro" class="w-full h-full object-cover object-[50%_18%]" loading="lazy">
+                </div>
+                <div class="flex flex-col flex-1 p-6">
+                    <span class="inline-block self-start bg-bus-yellow/20 text-amber-800 dark:text-bus-yellow text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                        ¿Vendes a bordo?
                     </span>
-                    <h2 class="text-xl font-bold mb-2">
-                        ¿Prefieres Instagram?
-                    </h2>
-                    <p class="text-sm text-blue-100 leading-relaxed mb-4">
-                        Comenta <strong class="bg-white/20 text-white px-2 py-0.5 rounded font-extrabold tracking-wide">CV</strong> en una publicación y te mando el enlace por mensaje directo.
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                        Pack publicidad para monitores
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5">
+                        Vídeos y fotos de agua, Coca-Cola y cerveza para tu pendrive USB
                     </p>
-                </div>
 
-                <div class="space-y-2.5">
-                    <a
-                        href="https://www.instagram.com/julio_herrera19?igsh=MWk2czcxcHJhMmNneQ=="
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="w-full bg-white text-blue-700 font-bold py-3 px-4 rounded-xl btn-touch hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
-                    >
-                        <span>Ir a @julio_herrera19</span>
-                        <span aria-hidden="true">→</span>
-                    </a>
-                    <p class="text-xs text-blue-100/90 text-center">
-                        Se abre Instagram en una pestaña nueva · Respuesta automática
-                    </p>
+                    <form id="monitoresForm" class="mt-auto space-y-3" novalidate>
+                        <div>
+                            <label for="monitoresEmail" class="sr-only">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="monitoresEmail"
+                                name="email"
+                                placeholder="tu@correo.es"
+                                autocomplete="email"
+                                class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow transition-all"
+                                required
+                            >
+                        </div>
+                        <label for="monitoresPrivacy" class="flex items-start gap-2.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed cursor-pointer">
+                            <input
+                                type="checkbox"
+                                id="monitoresPrivacy"
+                                name="lead_privacy"
+                                value="si"
+                                class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-bus-green focus:ring-bus-yellow"
+                                required
+                            >
+                            <span>Acepto recibir el enlace al pack y novedades útiles de Hoja de Ruta Bus. Sin spam, baja cuando quieras.</span>
+                        </label>
+                        <button
+                            type="submit"
+                            class="w-full bg-bus-yellow text-gray-900 font-bold py-3 px-4 rounded-xl btn-touch hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <span>Enviarme el pack</span>
+                        </button>
+                        <div id="monitoresFeedback" class="hidden" role="status" aria-live="polite"></div>
+                    </form>
+
+                    <!-- Desplegable soporte radio no compatible -->
+                    <div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+                        <button
+                            type="button"
+                            id="radioSupportToggle"
+                            aria-expanded="false"
+                            aria-controls="radioSupportPanel"
+                            class="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-amber-700 dark:hover:text-bus-yellow underline underline-offset-2 transition-colors"
+                        >
+                            ¿No te funciona en tu radio?
+                        </button>
+
+                        <div id="radioSupportPanel" class="hidden mt-3 p-4 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700">
+                            <form id="radioSupportForm" class="space-y-3" novalidate>
+                                <div class="hidden" aria-hidden="true">
+                                    <label for="radioSupportWebsite">No rellenar</label>
+                                    <input type="text" id="radioSupportWebsite" name="website" tabindex="-1" autocomplete="off">
+                                </div>
+                                <div>
+                                    <label for="radioSupportEmail" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Correo electrónico *</label>
+                                    <input
+                                        type="email"
+                                        id="radioSupportEmail"
+                                        name="email"
+                                        placeholder="tu@correo.es"
+                                        autocomplete="email"
+                                        class="w-full p-2.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label for="radioSupportModel" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Marca/modelo de radio o del autocar *</label>
+                                    <input
+                                        type="text"
+                                        id="radioSupportModel"
+                                        name="model"
+                                        placeholder="Ej: Bosch, Actia, Irizar i6s..."
+                                        class="w-full p-2.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label for="radioSupportProblem" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Problema *</label>
+                                    <select
+                                        id="radioSupportProblem"
+                                        name="problem"
+                                        class="w-full p-2.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow"
+                                        required
+                                    >
+                                        <option value="">Selecciona una opción</option>
+                                        <option value="No lee el USB">No lee el USB</option>
+                                        <option value="Lee el USB pero no el vídeo">Lee el USB pero no el vídeo</option>
+                                        <option value="Se ve cortado o deformado">Se ve cortado o deformado</option>
+                                        <option value="Se ve pero sin sonido">Se ve pero sin sonido</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="radioSupportMessage" class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Mensaje (opcional)</label>
+                                    <textarea
+                                        id="radioSupportMessage"
+                                        name="message"
+                                        rows="2"
+                                        placeholder="Detalles útiles si los tienes..."
+                                        class="w-full p-2.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow resize-none"
+                                    ></textarea>
+                                </div>
+                                <button
+                                    type="submit"
+                                    class="w-full bg-bus-yellow text-gray-900 font-bold py-2.5 px-4 rounded-xl btn-touch hover:bg-yellow-400 transition-colors"
+                                >
+                                    Pedir mi versión
+                                </button>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                                    Lo investigamos y te preparamos una versión para tu radio. Sin plazo prometido: depende del modelo.
+                                </p>
+                                <div id="radioSupportFeedback" class="hidden" role="status" aria-live="polite"></div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </article>
         </div>
     </section>
 

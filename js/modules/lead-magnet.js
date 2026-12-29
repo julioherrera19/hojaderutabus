@@ -1,110 +1,104 @@
 /**
- * Módulo de Lead Magnet (correo -> PDF via Brevo).
- * Separado de app.js y submissions.js bajo SRP.
+ * Módulo de Lead Magnets (correo -> PDF de empresas y Pack Monitores).
+ * Reutiliza la misma lógica de validación, estado de carga y feedback para ambos formularios.
  */
-const LEAD_MAGNET_CONFIG = {
-    ENDPOINT_URL: '/api/lead-magnet',
-    STORAGE_KEY: 'hojaderutabus_lead_magnet_submitted',
-    EMAIL_PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-    FEEDBACK_CLASSES: {
-        error: 'text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 mt-3',
-        success: 'text-sm text-green-800 dark:text-green-200 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-3 mt-3',
-    },
+const ENDPOINT_URL = '/api/lead-magnet';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FEEDBACK_CLASSES = {
+    error: 'text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-3 mt-3',
+    success: 'text-sm text-green-800 dark:text-green-200 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-3 mt-3',
 };
 
+const LEAD_FORMS = [
+    {
+        formId: 'leadMagnetForm',
+        feedbackId: 'leadMagnetFeedback',
+        resource: 'correos',
+        storageKey: 'hojaderutabus_lead_magnet_submitted',
+        successMessage: 'Listo. Revisa tu correo: te acabo de enviar el PDF. Si no lo ves, mira en spam/promociones.',
+    },
+    {
+        formId: 'monitoresForm',
+        feedbackId: 'monitoresFeedback',
+        resource: 'monitores',
+        storageKey: 'hojaderutabus_monitores_submitted',
+        successMessage: 'Listo. Revisa tu correo: te acabo de enviar el enlace al pack. Si no lo ves, mira en spam/promociones.',
+    },
+];
+
 /**
- * Inicializa el formulario del lead magnet de PDF y su feedback visual.
+ * Inicializa todos los formularios de lead magnet configurados en la página.
  * @returns {void}
  */
 export function initLeadMagnet() {
-    const leadMagnetForm = document.getElementById('leadMagnetForm');
-    if (!leadMagnetForm) return;
+    LEAD_FORMS.forEach(bindLeadForm);
+}
 
-    const feedbackBox = document.getElementById('leadMagnetFeedback');
-    restorePreviousConfirmation(feedbackBox);
+/**
+ * Enlaza la validación y el envío de un formulario de lead magnet concreto.
+ * @param {{formId: string, feedbackId: string, resource: string, storageKey: string, successMessage: string}} formConfig - Configuración del formulario.
+ * @returns {void}
+ */
+function bindLeadForm(formConfig) {
+    const formElement = document.getElementById(formConfig.formId);
+    if (!formElement) return;
 
-    leadMagnetForm.addEventListener('submit', async (event) => {
+    const feedbackBox = document.getElementById(formConfig.feedbackId);
+    if (localStorage.getItem(formConfig.storageKey) === 'true') {
+        renderFeedback(feedbackBox, 'success', formConfig.successMessage);
+    }
+
+    formElement.addEventListener('submit', async (event) => {
         event.preventDefault();
-        await handleLeadMagnetSubmit(leadMagnetForm, feedbackBox);
+        await handleLeadSubmit(formElement, feedbackBox, formConfig);
     });
 }
 
 /**
  * Valida y envía el correo del conductor al endpoint de Brevo.
- * @param {HTMLFormElement} leadMagnetForm - Formulario del lead magnet.
+ * @param {HTMLFormElement} formElement - Formulario enviado.
  * @param {HTMLElement|null} feedbackBox - Contenedor de mensajes.
+ * @param {{resource: string, storageKey: string, successMessage: string}} formConfig - Configuración del recurso.
  * @returns {Promise<void>}
  */
-async function handleLeadMagnetSubmit(leadMagnetForm, feedbackBox) {
-    const formData = new FormData(leadMagnetForm);
+async function handleLeadSubmit(formElement, feedbackBox, formConfig) {
+    const formData = new FormData(formElement);
     const subscriberEmail = String(formData.get('email') || '').trim();
     const hasPrivacyConsent = formData.get('lead_privacy') === 'si';
 
-    if (!LEAD_MAGNET_CONFIG.EMAIL_PATTERN.test(subscriberEmail)) {
-        renderFeedback(feedbackBox, 'error', 'Introduce un correo electrónico válido para enviarte el PDF.');
+    if (!EMAIL_PATTERN.test(subscriberEmail)) {
+        renderFeedback(feedbackBox, 'error', 'Introduce un correo electrónico válido para continuar.');
         return;
     }
     if (!hasPrivacyConsent) {
-        renderFeedback(feedbackBox, 'error', 'Marca la casilla de consentimiento para poder enviarte el PDF.');
+        renderFeedback(feedbackBox, 'error', 'Marca la casilla de consentimiento para poder enviarte el correo.');
         return;
     }
 
-    const submitButton = leadMagnetForm.querySelector('button[type="submit"]');
-    const originalButtonHtml = submitButton ? submitButton.innerHTML : '';
-    setSubmitButtonState(submitButton, true, 'Enviando...');
+    const submitButton = formElement.querySelector('button[type="submit"]');
+    const originalHtml = submitButton ? submitButton.innerHTML : '';
+    setButtonLoading(submitButton, true, 'Enviando...');
 
     try {
-        const response = await fetch(LEAD_MAGNET_CONFIG.ENDPOINT_URL, {
+        const response = await fetch(ENDPOINT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: subscriberEmail,
-                source: 'lead_magnet_madrid_pdf',
-                consent: true,
-            }),
+            body: JSON.stringify({ email: subscriberEmail, resource: formConfig.resource, consent: true }),
         });
-
-        const responsePayload = await response.json().catch(() => ({}));
+        const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
-            const errorMessage = responsePayload.error || 'No se pudo enviar el correo en este momento.';
-            renderFeedback(feedbackBox, 'error', errorMessage);
+            renderFeedback(feedbackBox, 'error', payload.error || 'No se pudo enviar el correo en este momento.');
             return;
         }
-
-        localStorage.setItem(LEAD_MAGNET_CONFIG.STORAGE_KEY, 'true');
-        leadMagnetForm.reset();
-        renderSuccessFeedback(feedbackBox);
+        localStorage.setItem(formConfig.storageKey, 'true');
+        formElement.reset();
+        renderFeedback(feedbackBox, 'success', formConfig.successMessage);
     } catch (error) {
-        console.error('Error al enviar lead magnet:', error);
+        console.error(`Error al enviar ${formConfig.resource}:`, error);
         renderFeedback(feedbackBox, 'error', 'No se pudo conectar con el servidor. Inténtalo de nuevo en unos minutos.');
     } finally {
-        setSubmitButtonState(submitButton, false, originalButtonHtml);
+        setButtonLoading(submitButton, false, originalHtml);
     }
-}
-
-/**
- * Restaura el aviso si el usuario ya solicitó el PDF en este dispositivo.
- * @param {HTMLElement|null} feedbackBox - Contenedor de mensajes.
- * @returns {void}
- */
-function restorePreviousConfirmation(feedbackBox) {
-    if (!feedbackBox) return;
-    if (localStorage.getItem(LEAD_MAGNET_CONFIG.STORAGE_KEY) !== 'true') return;
-    renderSuccessFeedback(feedbackBox);
-}
-
-/**
- * Renderiza el mensaje de éxito tras el envío por Brevo.
- * @param {HTMLElement|null} feedbackBox - Contenedor de mensajes.
- * @returns {void}
- */
-function renderSuccessFeedback(feedbackBox) {
-    if (!feedbackBox) return;
-    renderFeedback(
-        feedbackBox,
-        'success',
-        'Listo. Revisa tu correo: te acabo de enviar el PDF. Si no lo ves, mira en spam/promociones.'
-    );
 }
 
 /**
@@ -114,22 +108,22 @@ function renderSuccessFeedback(feedbackBox) {
  * @param {string} messageText - Texto plano a mostrar.
  * @returns {void}
  */
-function renderFeedback(feedbackBox, variant, messageText) {
+export function renderFeedback(feedbackBox, variant, messageText) {
     if (!feedbackBox) return;
-    feedbackBox.className = LEAD_MAGNET_CONFIG.FEEDBACK_CLASSES[variant];
+    feedbackBox.className = FEEDBACK_CLASSES[variant];
     feedbackBox.textContent = messageText;
     feedbackBox.classList.remove('hidden');
 }
 
 /**
- * Actualiza el estado de bloqueo y texto del botón de envío.
- * @param {HTMLButtonElement|null} submitButton - Botón del formulario.
- * @param {boolean} isDisabled - Si debe estar deshabilitado.
- * @param {string} labelHtml - Contenido HTML del botón.
+ * Actualiza el estado de bloqueo y texto de un botón de envío.
+ * @param {HTMLButtonElement|null} button - Botón del formulario.
+ * @param {boolean} isDisabled - Si debe deshabilitarse.
+ * @param {string} labelHtml - HTML interno del botón.
  * @returns {void}
  */
-function setSubmitButtonState(submitButton, isDisabled, labelHtml) {
-    if (!submitButton) return;
-    submitButton.disabled = isDisabled;
-    submitButton.innerHTML = labelHtml;
+export function setButtonLoading(button, isDisabled, labelHtml) {
+    if (!button) return;
+    button.disabled = isDisabled;
+    button.innerHTML = labelHtml;
 }

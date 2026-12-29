@@ -15,7 +15,7 @@ export function showSection(sectionId) {
     // Referencias a secciones
     const sections = {
         hero: document.getElementById('hero'),
-        leadMagnet: document.getElementById('lead-magnet-section'),
+        recursos: document.getElementById('recursos-section'),
         intro: document.getElementById('intro'),
         foodGallery: document.getElementById('food-gallery-section'),
         filters: document.getElementById('filters'),
@@ -29,7 +29,7 @@ export function showSection(sectionId) {
     switch (sectionId) {
         case 'inicio':
             sections.hero?.classList.add(CONFIG.CLASSES.ACTIVE);
-            sections.leadMagnet?.classList.add(CONFIG.CLASSES.ACTIVE);
+            sections.recursos?.classList.add(CONFIG.CLASSES.ACTIVE);
             sections.intro?.classList.add(CONFIG.CLASSES.ACTIVE);
             sections.foodGallery?.classList.add(CONFIG.CLASSES.ACTIVE);
             sections.filters?.classList.add(CONFIG.CLASSES.ACTIVE);

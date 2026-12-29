@@ -16,6 +16,7 @@ import { loadParadas } from './modules/data.js';
 import { initRoutePlanner } from './modules/route-planner-ui.js';
 import { initCache } from './modules/cache.js';
 import { initLeadMagnet } from './modules/lead-magnet.js';
+import { initRadioSupport } from './modules/radio-support.js';
 
 /**
  * Inicializa la aplicación
@@ -43,6 +44,7 @@ async function initApp() {
     initFoodGallery();
     initRoutePlanner();
     initLeadMagnet();
+    initRadioSupport();
     
     // 4. Renderizar contenido inicial
     renderCards();
