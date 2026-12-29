@@ -1,6 +1,9 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { handler } = require('./lead-magnet');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { handler } = require('../netlify/functions/lead-magnet.js');
 
 function saveEnv(keys) {
     return Object.fromEntries(keys.map((key) => [key, process.env[key]]));
