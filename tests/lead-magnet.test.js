@@ -13,6 +13,8 @@ const ENV_KEYS = [
     'LEAD_MAGNET_PDF_URL',
     'MONITORES_DRIVE_URL',
     'BREVO_MONITORES_LIST_ID',
+    'MAPA_URL',
+    'BREVO_MAPA_LIST_ID',
 ];
 
 function saveEnv(keys) {
@@ -256,6 +258,99 @@ test('GivenMissingMonitoresListEnv_WhenRadioSupportSubmitted_ThenReturns503', as
         const result = await handler({
             httpMethod: 'POST',
             body: JSON.stringify({ resource: 'soporte_radio', email: 'compa@bus.es', model: 'Actia', problem: 'Otro' }),
+        });
+        assert.equal(result.statusCode, 503);
+    } finally {
+        restoreEnv(snapshot);
+    }
+});
+
+test('GivenValidMapaRequest_WhenSubmitted_ThenCreatesContactSendsMapaAndInternalNotice', async () => {
+    const snapshot = saveEnv(ENV_KEYS);
+    const originalFetch = global.fetch;
+    const calls = [];
+    setBaseEnv({ MAPA_URL: 'https://maps.example.test/puntos-autocares', BREVO_MAPA_LIST_ID: '5' });
+    global.fetch = async (url, options) => {
+        calls.push({ url, body: JSON.parse(options.body) });
+        return { ok: true, status: 201, text: async () => '' };
+    };
+    try {
+        const result = await handler({
+            httpMethod: 'POST',
+            body: JSON.stringify({ resource: 'mapa', email: 'Ruta@Bus.es', consent: true, website: '' }),
+        });
+        assert.equal(result.statusCode, 200);
+        assert.equal(calls.length, 3);
+        assert.deepEqual(calls[0].body, { email: 'ruta@bus.es', updateEnabled: true, listIds: [5] });
+        assert.equal(calls[1].body.subject, 'Aquí tienes el mapa de puntos 🚌');
+        assert.match(calls[1].body.htmlContent, /https:\/\/maps\.example\.test\/puntos-autocares/);
+        assert.match(calls[1].body.htmlContent, /3,70 \/ 3,90/);
+        assert.match(calls[1].body.htmlContent, /carga y descarga/);
+        assert.match(calls[1].body.htmlContent, /restricciones/);
+        assert.match(calls[1].body.htmlContent, /España y también por Europa/);
+        assert.match(calls[1].body.htmlContent, /circuitos internacionales/);
+        assert.match(calls[1].body.htmlContent, /mapa público de la comunidad/);
+        assert.match(calls[1].body.htmlContent, /señalización real/);
+        assert.match(calls[1].body.htmlContent, /Julio · Hoja de Ruta Bus/);
+        assert.equal(calls[2].body.to[0].email, 'joselainez.jjhl@gmail.com');
+        assert.equal(calls[2].body.subject, 'Nuevo suscriptor Mapa de Puntos 🚌');
+        assert.match(calls[2].body.htmlContent, /ID 5/);
+        assert.doesNotMatch(calls[2].body.htmlContent, /test-key/);
+    } finally {
+        global.fetch = originalFetch;
+        restoreEnv(snapshot);
+    }
+});
+
+test('GivenInvalidEmailOrMissingConsent_WhenMapaSubmitted_ThenReturns400', async () => {
+    const snapshot = saveEnv(ENV_KEYS);
+    setBaseEnv({ MAPA_URL: 'https://maps.example.test/puntos-autocares', BREVO_MAPA_LIST_ID: '5' });
+    try {
+        const badEmail = await handler({
+            httpMethod: 'POST',
+            body: JSON.stringify({ resource: 'mapa', email: 'no-valido', consent: true, website: '' }),
+        });
+        const noConsent = await handler({
+            httpMethod: 'POST',
+            body: JSON.stringify({ resource: 'mapa', email: 'ruta@bus.es', consent: false, website: '' }),
+        });
+        assert.equal(badEmail.statusCode, 400);
+        assert.equal(noConsent.statusCode, 400);
+    } finally {
+        restoreEnv(snapshot);
+    }
+});
+
+test('GivenHoneypotFilled_WhenMapaSubmitted_ThenReturns200WithoutCallingBrevo', async () => {
+    const snapshot = saveEnv(ENV_KEYS);
+    const originalFetch = global.fetch;
+    let fetchCalled = false;
+    setBaseEnv({ MAPA_URL: 'https://maps.example.test/puntos-autocares', BREVO_MAPA_LIST_ID: '5' });
+    global.fetch = async () => {
+        fetchCalled = true;
+        return { ok: true, status: 201, text: async () => '' };
+    };
+    try {
+        const result = await handler({
+            httpMethod: 'POST',
+            body: JSON.stringify({ resource: 'mapa', email: 'bot@spam.es', consent: true, website: 'https://spam.test' }),
+        });
+        assert.equal(result.statusCode, 200);
+        assert.equal(fetchCalled, false);
+    } finally {
+        global.fetch = originalFetch;
+        restoreEnv(snapshot);
+    }
+});
+
+test('GivenMissingMapaEnv_WhenMapaSubmitted_ThenReturns503', async () => {
+    const snapshot = saveEnv(ENV_KEYS);
+    for (const key of ENV_KEYS) delete process.env[key];
+    setBaseEnv();
+    try {
+        const result = await handler({
+            httpMethod: 'POST',
+            body: JSON.stringify({ resource: 'mapa', email: 'ruta@bus.es', consent: true, website: '' }),
         });
         assert.equal(result.statusCode, 503);
     } finally {

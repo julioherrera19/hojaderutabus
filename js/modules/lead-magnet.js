@@ -24,6 +24,13 @@ const LEAD_FORMS = [
         storageKey: 'hojaderutabus_monitores_submitted',
         successMessage: 'Listo. Revisa tu correo: te acabo de enviar el enlace al pack. Si no lo ves, mira en spam/promociones.',
     },
+    {
+        formId: 'mapaForm',
+        feedbackId: 'mapaFeedback',
+        resource: 'mapa',
+        storageKey: 'hojaderutabus_mapa_submitted',
+        successMessage: 'Listo. Revisa tu correo: te acabo de enviar el enlace al mapa. Si no lo ves, mira en spam/promociones.',
+    },
 ];
 
 /**
@@ -65,6 +72,7 @@ async function handleLeadSubmit(formElement, feedbackBox, formConfig) {
     const formData = new FormData(formElement);
     const subscriberEmail = String(formData.get('email') || '').trim();
     const hasPrivacyConsent = formData.get('lead_privacy') === 'si';
+    const website = String(formData.get('website') || '').trim();
 
     if (!EMAIL_PATTERN.test(subscriberEmail)) {
         renderFeedback(feedbackBox, 'error', 'Introduce un correo electrónico válido para continuar.');
@@ -83,7 +91,7 @@ async function handleLeadSubmit(formElement, feedbackBox, formConfig) {
         const response = await fetch(ENDPOINT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: subscriberEmail, resource: formConfig.resource, consent: true }),
+            body: JSON.stringify({ email: subscriberEmail, resource: formConfig.resource, consent: true, website }),
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {

@@ -1,9 +1,9 @@
 /**
  * Netlify Function: /api/lead-magnet
- * Gestiona recursos: "correos" (PDF), "monitores" (Drive) y "soporte_radio".
+ * Gestiona recursos: "correos" (PDF), "monitores" (Drive), "mapa" y "soporte_radio".
  */
 const { parsePositiveInt, upsertBrevoContact, sendBrevoEmail } = require('./lib/brevo');
-const { buildCorreosEmail, buildMonitoresEmail, buildInternalLeadNotice, buildRadioSupportEmails } = require('./lib/email-templates');
+const { buildCorreosEmail, buildMonitoresEmail, buildMapaEmail, buildInternalLeadNotice, buildRadioSupportEmails } = require('./lib/email-templates');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INTERNAL_NOTIFY_EMAIL = 'joselainez.jjhl@gmail.com';
@@ -62,34 +62,32 @@ async function sendNonBlockingInternalNotice(config, emailData) {
 }
 
 /**
- * Procesa el recurso "correos" (PDF) o "monitores" (carpeta Drive).
+ * Procesa los recursos de lead magnet ("correos", "monitores" o "mapa").
  * @param {object} baseConfig - Credenciales base de Brevo.
- * @param {'correos'|'monitores'} resource - Tipo de recurso.
+ * @param {'correos'|'monitores'|'mapa'} resource - Tipo de recurso.
  * @param {object} requestData - Datos validados del request.
  * @returns {Promise<{statusCode: number, headers: object, body: string}>}
  */
 async function handleLeadResource(baseConfig, resource, requestData) {
+    if (String(requestData?.website || '').trim()) return buildJsonResponse(200, { ok: true, message: 'Recibido.' });
     const subscriberEmail = String(requestData?.email || '').trim().toLowerCase();
     if (!EMAIL_PATTERN.test(subscriberEmail)) return buildJsonResponse(400, { error: 'Introduce un correo electrónico válido.' });
     if (requestData?.consent !== true) return buildJsonResponse(400, { error: 'Debes aceptar el consentimiento para continuar.' });
 
-    if (resource === 'monitores') {
-        const driveUrl = (process.env.MONITORES_DRIVE_URL || '').trim();
-        const listId = parsePositiveInt(process.env.BREVO_MONITORES_LIST_ID);
-        if (!driveUrl || !listId) return buildJsonResponse(503, { error: 'Faltan variables de entorno para Pack Monitores (MONITORES_DRIVE_URL o BREVO_MONITORES_LIST_ID).' });
-        await upsertBrevoContact(baseConfig, subscriberEmail, listId);
-        await sendBrevoEmail(baseConfig, { toEmail: subscriberEmail, ...buildMonitoresEmail(driveUrl) });
-        await sendNonBlockingInternalNotice(baseConfig, buildInternalLeadNotice({ subject: 'Nuevo suscriptor Pack Monitores 🚌', subscriberEmail, listLabel: `Pack Monitores (ID ${listId})` }));
-        return buildJsonResponse(200, { ok: true, message: 'Enlace al pack enviado correctamente.' });
-    }
+    const resourceMap = {
+        mapa: { urlEnv: 'MAPA_URL', listEnv: 'BREVO_MAPA_LIST_ID', requireList: true, buildEmail: buildMapaEmail, notice: 'Nuevo suscriptor Mapa de Puntos 🚌', listName: 'Mapa de Puntos', okMsg: 'Enlace al mapa enviado correctamente.' },
+        monitores: { urlEnv: 'MONITORES_DRIVE_URL', listEnv: 'BREVO_MONITORES_LIST_ID', requireList: true, buildEmail: buildMonitoresEmail, notice: 'Nuevo suscriptor Pack Monitores 🚌', listName: 'Pack Monitores', okMsg: 'Enlace al pack enviado correctamente.' },
+        correos: { urlEnv: 'LEAD_MAGNET_PDF_URL', listEnv: 'BREVO_LIST_ID', requireList: false, buildEmail: buildCorreosEmail, notice: 'Nuevo suscriptor Lista CV 🚌', listName: 'Hoja Ruta Lista CV', okMsg: 'PDF enviado correctamente por correo.' },
+    };
+    const cfg = resourceMap[resource] || resourceMap.correos;
+    const targetUrl = (process.env[cfg.urlEnv] || '').trim();
+    const listId = parsePositiveInt(process.env[cfg.listEnv]);
+    if (!targetUrl || (cfg.requireList && !listId)) return buildJsonResponse(503, { error: `Faltan variables de entorno (${cfg.urlEnv} o ${cfg.listEnv}).` });
 
-    const pdfUrl = (process.env.LEAD_MAGNET_PDF_URL || '').trim();
-    if (!pdfUrl) return buildJsonResponse(503, { error: 'Falta la variable de entorno LEAD_MAGNET_PDF_URL.' });
-    const listId = parsePositiveInt(process.env.BREVO_LIST_ID);
     await upsertBrevoContact(baseConfig, subscriberEmail, listId);
-    await sendBrevoEmail(baseConfig, { toEmail: subscriberEmail, ...buildCorreosEmail(pdfUrl) });
-    await sendNonBlockingInternalNotice(baseConfig, buildInternalLeadNotice({ subject: 'Nuevo suscriptor Lista CV 🚌', subscriberEmail, listLabel: `Hoja Ruta Lista CV (ID ${listId || 3})` }));
-    return buildJsonResponse(200, { ok: true, message: 'PDF enviado correctamente por correo.' });
+    await sendBrevoEmail(baseConfig, { toEmail: subscriberEmail, ...cfg.buildEmail(targetUrl) });
+    await sendNonBlockingInternalNotice(baseConfig, buildInternalLeadNotice({ subject: cfg.notice, subscriberEmail, listLabel: `${cfg.listName} (ID ${listId || 3})` }));
+    return buildJsonResponse(200, { ok: true, message: cfg.okMsg });
 }
 
 /**
@@ -126,7 +124,7 @@ exports.handler = async (event) => {
     if (event.httpMethod !== 'POST') return buildJsonResponse(405, { error: 'Método no permitido. Usa POST.' });
     const requestData = parseRequestBody(event.body);
     const resource = String(requestData?.resource || 'correos').trim();
-    if (resource === 'soporte_radio' && String(requestData?.website || '').trim()) {
+    if (String(requestData?.website || '').trim()) {
         return buildJsonResponse(200, { ok: true, message: 'Recibido.' });
     }
     const baseConfig = readBaseBrevoConfig();
@@ -135,6 +133,7 @@ exports.handler = async (event) => {
     try {
         if (resource === 'soporte_radio') return await handleRadioSupport(baseConfig, requestData);
         if (resource === 'monitores') return await handleLeadResource(baseConfig, 'monitores', requestData);
+        if (resource === 'mapa') return await handleLeadResource(baseConfig, 'mapa', requestData);
         return await handleLeadResource(baseConfig, 'correos', requestData);
     } catch (error) {
         console.error('Error en lead-magnet Brevo:', error.message);

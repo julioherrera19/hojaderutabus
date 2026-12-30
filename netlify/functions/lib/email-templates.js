@@ -32,7 +32,21 @@ function buildMonitoresEmail(driveUrl) {
 }
 
 /**
- * Genera el aviso interno de nuevo suscriptor para correos o monitores.
+ * Genera el correo con el enlace al mapa público de puntos para autocares.
+ * @param {string} mapaUrl - URL del mapa desde variable de entorno MAPA_URL.
+ * @returns {{subject: string, htmlContent: string, textContent: string}}
+ */
+function buildMapaEmail(mapaUrl) {
+    const safeUrl = escapeHtml(mapaUrl);
+    return {
+        subject: 'Aquí tienes el mapa de puntos 🚌',
+        htmlContent: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1f2937;line-height:1.6"><p>Hola, compañero:</p><p>Aquí tienes el enlace al mapa de puntos para autocares: miles de puntos de carga y descarga, alturas y restricciones en <strong>España y también por Europa</strong>, pensado para circuitos internacionales:</p><p style="margin:24px 0"><a href="${safeUrl}" style="background:#FBBF24;color:#111827;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;display:inline-block">Abrir el mapa</a></p><p style="font-size:13px;color:#4b5563">Si el botón no funciona, copia este enlace:<br><a href="${safeUrl}">${safeUrl}</a></p><p><strong>Mini guía rápida:</strong></p><ul style="padding-left:18px;margin:8px 0"><li>Activa las capas de alturas (<strong>3,70 / 3,90</strong>), carga y descarga, y restricciones.</li><li>Úsalo tanto en rutas por España como en <strong>circuitos internacionales por Europa</strong>.</li><li>Es un <strong>mapa público de la comunidad</strong> que uso y comparto; no es un mapa privado ni propio.</li><li>Verifica siempre la <strong>señalización real</strong> en carretera y ciudad antes de entrar.</li></ul><p style="margin-top:20px"><strong>Julio · Hoja de Ruta Bus</strong></p><hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0"><p style="font-size:12px;color:#6b7280">Recibes este correo porque lo solicitaste en Hoja de Ruta Bus. Baja cuando quieras.</p></div>`,
+        textContent: `Hola, compañero:\n\nAquí tienes el enlace al mapa de puntos para autocares: miles de puntos de carga y descarga, alturas y restricciones en España y también por Europa, pensado para circuitos internacionales:\n\nAbrir el mapa: ${mapaUrl}\n\nMini guía rápida:\n- Activa las capas de alturas (3,70 / 3,90), carga y descarga, y restricciones.\n- Úsalo tanto en rutas por España como en circuitos internacionales por Europa.\n- Es un mapa público de la comunidad que uso y comparto; no es un mapa privado ni propio.\n- Verifica siempre la señalización real en carretera y ciudad antes de entrar.\n\nJulio · Hoja de Ruta Bus`,
+    };
+}
+
+/**
+ * Genera el aviso interno de nuevo suscriptor para correos, monitores o mapa.
  * @param {{subject: string, subscriberEmail: string, listLabel: string}} data - Datos del aviso.
  * @returns {{subject: string, htmlContent: string, textContent: string}}
  */
@@ -72,4 +86,4 @@ function buildRadioSupportEmails({ email, model, problem, message }) {
     };
 }
 
-module.exports = { buildCorreosEmail, buildMonitoresEmail, buildInternalLeadNotice, buildRadioSupportEmails };
+module.exports = { buildCorreosEmail, buildMonitoresEmail, buildMapaEmail, buildInternalLeadNotice, buildRadioSupportEmails };

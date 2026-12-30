@@ -258,11 +258,11 @@
                 Recursos gratis para conductores
             </h2>
             <p class="text-sm sm:text-base text-gray-600 dark:text-gray-300">
-                Dos herramientas que te mando por correo. Sin registro largo.
+                Tres herramientas que te mando por correo. Sin registro largo.
             </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
             <!-- Tarjeta A: ¿Buscas trabajo? -->
             <article id="lead-magnet-section" class="scroll-mt-20 flex flex-col bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="w-full h-44 overflow-hidden bg-gray-100 dark:bg-gray-900">
@@ -445,6 +445,61 @@
                     </div>
                 </div>
             </article>
+
+            <!-- Tarjeta C: Mapa de puntos para autocares -->
+            <article id="mapa-section" class="scroll-mt-20 flex flex-col bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="w-full h-44 overflow-hidden bg-gray-900">
+                    <img src="assets/img/carrusel_gps.webp" alt="Navegación GPS y mapa de puntos para autocares" class="w-full h-full object-cover object-center" loading="lazy">
+                </div>
+                <div class="flex flex-col flex-1 p-6">
+                    <span class="inline-block self-start bg-bus-yellow/20 text-amber-800 dark:text-bus-yellow text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+                        ¿Rutas nuevas?
+                    </span>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                        Mapa de puntos para autocares
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5">
+                        Miles de puntos de carga y descarga, alturas y restricciones en España y también por Europa, pensado para circuitos internacionales. Es un mapa público de la comunidad que uso y comparto. Verifica siempre la señalización real.
+                    </p>
+
+                    <form id="mapaForm" class="mt-auto space-y-3" novalidate>
+                        <div class="hidden" aria-hidden="true">
+                            <label for="mapaWebsite">No rellenar</label>
+                            <input type="text" id="mapaWebsite" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="mapaEmail" class="sr-only">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="mapaEmail"
+                                name="email"
+                                placeholder="tu@correo.es"
+                                autocomplete="email"
+                                class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-bus-yellow transition-all"
+                                required
+                            >
+                        </div>
+                        <label for="mapaPrivacy" class="flex items-start gap-2.5 text-xs text-gray-500 dark:text-gray-400 leading-relaxed cursor-pointer">
+                            <input
+                                type="checkbox"
+                                id="mapaPrivacy"
+                                name="lead_privacy"
+                                value="si"
+                                class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-bus-green focus:ring-bus-yellow"
+                                required
+                            >
+                            <span>Acepto recibir el enlace al mapa y novedades útiles de Hoja de Ruta Bus. Sin spam, baja cuando quieras.</span>
+                        </label>
+                        <button
+                            type="submit"
+                            class="w-full bg-bus-yellow text-gray-900 font-bold py-3 px-4 rounded-xl btn-touch hover:bg-yellow-400 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <span>Enviarme el mapa</span>
+                        </button>
+                        <div id="mapaFeedback" class="hidden" role="status" aria-live="polite"></div>
+                    </form>
+                </div>
+            </article>
         </div>
     </section>
 
@@ -572,7 +627,7 @@
     </main>
 
     <!-- Mapa con Planificador de Rutas -->
-    <section id="mapa-section" class="section-content max-w-6xl mx-auto px-4 py-8">
+    <section id="mapa-interactivo-section" class="section-content max-w-6xl mx-auto px-4 py-8">
         <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">🗺️ Mapa de Áreas de Servicio</h2>
         
         <!-- Planificador de Rutas (integrado en el mapa) -->

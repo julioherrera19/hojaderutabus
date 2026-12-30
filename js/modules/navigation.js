@@ -21,7 +21,7 @@ export function showSection(sectionId) {
         filters: document.getElementById('filters'),
         search: document.getElementById('search'),
         areas: document.getElementById('areas-section'),
-        mapa: document.getElementById('mapa-section'),
+        mapa: document.getElementById('mapa-interactivo-section'),
         compartir: document.getElementById('compartir-section'),
     };
 
