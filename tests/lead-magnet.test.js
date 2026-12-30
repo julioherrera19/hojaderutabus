@@ -283,6 +283,9 @@ test('GivenValidMapaRequest_WhenSubmitted_ThenCreatesContactSendsMapaAndInternal
         assert.equal(calls.length, 3);
         assert.deepEqual(calls[0].body, { email: 'ruta@bus.es', updateEnabled: true, listIds: [5] });
         assert.equal(calls[1].body.subject, 'Aquí tienes el mapa de puntos 🚌');
+        assert.match(calls[1].body.htmlContent, /https:\/\/hojarutabus\.netlify\.app\/assets\/mapa-correo\.webp/);
+        assert.match(calls[1].body.htmlContent, /alt="Mapa de puntos para autocares en España y Europa"/);
+        assert.match(calls[1].body.htmlContent, /Simplemente te comparto esta copia de Google Maps de la comunidad: pulsa y se te abre en Google Maps, no es una aplicación aparte ni tienes que instalar nada\./);
         assert.match(calls[1].body.htmlContent, /https:\/\/maps\.example\.test\/puntos-autocares/);
         assert.match(calls[1].body.htmlContent, /3,70 \/ 3,90/);
         assert.match(calls[1].body.htmlContent, /carga y descarga/);
